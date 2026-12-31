@@ -88,7 +88,7 @@ class MySQL
             return '';
         }
 
-        if (!$this->databaseLink instanceof PDO) {
+        if (!($this->databaseLink instanceof PDO)) {
             return addslashes((string)$data);
         }
 
@@ -274,7 +274,7 @@ class MySQL
 
     public function LastInsertID()
     {
-        return $this->databaseLink instanceof PDO ? $this->databaseLink->lastInsertId() : 0;
+        return ($this->databaseLink instanceof PDO) ? $this->databaseLink->lastInsertId() : 0;
     }
 
     public function CountRows($from, $where = '')
