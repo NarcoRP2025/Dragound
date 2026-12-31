@@ -33,7 +33,6 @@ namespace GameServerDB
             string _hi_p = "[9,41,\"Beginners\",0,0]";
             Send(_hi_p);
             User.session_id = this.ID;
-            Program.Users.Add(User);
             User.sep = this;
         }
         protected override void OnClose(CloseEventArgs e)
@@ -61,16 +60,35 @@ namespace GameServerDB
                             JArray dcode = JArray.Parse(e.Data);
                             ClientOpcode opcode = (ClientOpcode)int.Parse(dcode[0].ToString());
                             LogConsole.Show(LogType.DEBUG, "opcode: {0}", opcode);
+                            if (!User.IsAuthenticated && opcode != ClientOpcode.login)
+                            {
+                                Context.WebSocket.Close();
+                                return;
+                            }
+
                             switch (opcode)
                             {
                                 case ClientOpcode.login:
                                     {
-                                        //[0,41,1,"123456789",1]
+                                        if (User.IsAuthenticated || dcode.Count < 4)
+                                        {
+                                            Context.WebSocket.Close();
+                                            return;
+                                        }
+
                                         User.version = dcode[1].ToObject<int>();
                                         User.user_id = dcode[2].ToObject<int>();
                                         User.user_key = dcode[3].ToObject<string>();
-                                        User.Login();
-                                        LogConsole.Show(LogType.DEBUG, "User_Id: {0}", User.user_id);
+
+                                        if (!User.Login())
+                                        {
+                                            LogConsole.Show(LogType.DEBUG, "Rejected unauthenticated game login for user id: {0}", User.user_id);
+                                            Context.WebSocket.Close();
+                                            return;
+                                        }
+
+                                        Program.Users.Add(User);
+                                        LogConsole.Show(LogType.DEBUG, "Authenticated User_Id: {0}", User.user_id);
                                         Chat.ChatManager.Notice(User);
                                         Chat.ChatManager.UpdateBoddy(this);
                                         Channel.SendList();
