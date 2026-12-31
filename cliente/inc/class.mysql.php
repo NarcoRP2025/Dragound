@@ -157,6 +157,10 @@ class MySQL
 
     public function Delete($table, $where = '', $limit = '', $like = false)
     {
+        if (!is_array($where) || count($where) === 0) {
+            return false;
+        }
+
         $query = "DELETE FROM `{$table}`";
 
         if (is_array($where) && count($where) > 0) {
