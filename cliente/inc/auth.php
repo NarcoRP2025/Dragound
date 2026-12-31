@@ -44,18 +44,21 @@ function auth_create_game_token(PDO $pdo, int $userId, bool $remember): string
 {
     $token = bin2hex(random_bytes(32));
     $tokenHash = hash('sha256', $token);
-    $hours = $remember ? 24 * 30 : 12;
+    $expires = (new DateTimeImmutable('now'))
+        ->add($remember ? new DateInterval('P30D') : new DateInterval('PT12H'))
+        ->format('Y-m-d H:i:s');
 
     $pdo->prepare('DELETE FROM account_sessions WHERE expires_at <= NOW()')->execute();
 
     $stmt = $pdo->prepare(
-        'INSERT INTO account_sessions (user_id, token_hash, expires_at, created_at)
-         VALUES (:user_id, :token_hash, DATE_ADD(NOW(), INTERVAL :hours HOUR), NOW())'
+        'INSERT INTO account_sessions (user_id, token_hash, expires_at)
+         VALUES (:user_id, :token_hash, :expires_at)'
     );
-    $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
-    $stmt->bindValue(':token_hash', $tokenHash, PDO::PARAM_STR);
-    $stmt->bindValue(':hours', $hours, PDO::PARAM_INT);
-    $stmt->execute();
+    $stmt->execute(array(
+        ':user_id' => $userId,
+        ':token_hash' => $tokenHash,
+        ':expires_at' => $expires
+    ));
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
