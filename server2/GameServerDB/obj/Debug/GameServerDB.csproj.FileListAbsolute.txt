@@ -1,0 +1,15 @@
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.exe.config
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.exe
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.pdb
+C:\chat\server\GameServerDB\bin\Debug\MySql.Data.dll
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.dll
+C:\chat\server\GameServerDB\bin\Debug\websocket-sharp.dll
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.pdb
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.xml
+C:\chat\server\GameServerDB\bin\Debug\websocket-sharp.pdb
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.csprojResolveAssemblyReference.cache
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.exe
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.pdb
+C:\DB clone\server\GameServerDB\bin\Debug\GameServerDB.exe.config
+C:\DB clone\server\GameServerDB\obj\Debug\GameServerDB.exe
+C:\DB clone\server\GameServerDB\obj\Debug\GameServerDB.pdb

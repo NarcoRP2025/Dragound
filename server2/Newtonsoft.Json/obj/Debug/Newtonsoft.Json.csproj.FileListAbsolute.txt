@@ -1,0 +1,8 @@
+C:\chat\server\Newtonsoft.Json\bin\Debug\Net40\Newtonsoft.Json.xml
+C:\chat\server\Newtonsoft.Json\bin\Debug\Net40\Newtonsoft.Json.dll
+C:\chat\server\Newtonsoft.Json\bin\Debug\Net40\Newtonsoft.Json.pdb
+C:\chat\server\Newtonsoft.Json\bin\Debug\Net40\Newtonsoft.Json.dll.CodeAnalysisLog.xml
+C:\chat\server\Newtonsoft.Json\bin\Debug\Net40\Newtonsoft.Json.dll.lastcodeanalysissucceeded
+C:\chat\server\Newtonsoft.Json\obj\Debug\Newtonsoft.Json.csprojResolveAssemblyReference.cache
+C:\chat\server\Newtonsoft.Json\obj\Debug\Newtonsoft.Json.dll
+C:\chat\server\Newtonsoft.Json\obj\Debug\Newtonsoft.Json.pdb

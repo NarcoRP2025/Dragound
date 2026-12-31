@@ -1,0 +1,74 @@
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.exe.config
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa0.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa0.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa1.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa1.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa10.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa10.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa11.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa11.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa2.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa2.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa3.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa3.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa4.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa4.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa5.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa5.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa6.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa6.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa7.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa7.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa8.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa8.txt
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa9.png
+C:\chat\server\GameServerDB\bin\Debug\Data\Maps\mapa9.txt
+C:\chat\server\GameServerDB\bin\Debug\Settings\Settings.ini
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.exe
+C:\chat\server\GameServerDB\bin\Debug\GameServerDB.pdb
+C:\chat\server\GameServerDB\bin\Debug\MySql.Data.dll
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.dll
+C:\chat\server\GameServerDB\bin\Debug\websocket-sharp.dll
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.pdb
+C:\chat\server\GameServerDB\bin\Debug\Newtonsoft.Json.xml
+C:\chat\server\GameServerDB\bin\Debug\websocket-sharp.pdb
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.csprojResolveAssemblyReference.cache
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.exe
+C:\chat\server\GameServerDB\obj\Debug\GameServerDB.pdb
+C:\DB clone\server\GameServerDB\bin\Debug\GameServerDB.exe.config
+C:\DB clone\server\GameServerDB\obj\Debug\GameServerDB.exe
+C:\DB clone\server\GameServerDB\obj\Debug\GameServerDB.pdb
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa0.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa0.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa1.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa1.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa10.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa10.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa11.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa11.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa2.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa2.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa3.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa3.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa4.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa4.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa5.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa5.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa6.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa6.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa7.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa7.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa8.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa8.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa9.png
+C:\DB clone\server\GameServerDB\bin\Debug\Data\Maps\mapa9.txt
+C:\DB clone\server\GameServerDB\bin\Debug\Settings\Settings.ini
+C:\DB clone\server\GameServerDB\bin\Debug\GameServerDB.exe
+C:\DB clone\server\GameServerDB\bin\Debug\GameServerDB.pdb
+C:\DB clone\server\GameServerDB\bin\Debug\MySql.Data.dll
+C:\DB clone\server\GameServerDB\bin\Debug\Newtonsoft.Json.dll
+C:\DB clone\server\GameServerDB\bin\Debug\websocket-sharp.dll
+C:\DB clone\server\GameServerDB\bin\Debug\Newtonsoft.Json.pdb
+C:\DB clone\server\GameServerDB\bin\Debug\Newtonsoft.Json.xml
+C:\DB clone\server\GameServerDB\bin\Debug\websocket-sharp.pdb
+C:\DB clone\server\GameServerDB\obj\Debug\GameServerDB.csprojResolveAssemblyReference.cache

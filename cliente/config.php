@@ -1,0 +1,8 @@
+<?php
+
+
+$url_web = "localhost"; //URL DEL SERVIDOR EN NUESTRO CASO ES LOCALHOST!!! :D 
+$fb_api = "732177646908114"; //NUEVAMENTE LA APPID DE NUESTRA APLICACION FACEBOOK 
+
+$ver = "48";
+?>
