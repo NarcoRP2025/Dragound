@@ -20,12 +20,14 @@ class MySQL
     public $databaseLink = null;
 
     private $port = 3306;
+    private $host = 'localhost';
 
     public function __construct($database, $username, $password, $hostname = 'localhost', $port = 3306)
     {
         $this->database = $database;
         $this->username = $username;
         $this->password = $password;
+        $this->host = $hostname;
         $this->hostname = $hostname . ':' . $port;
         $this->port = (int)$port;
         $this->Connect();
@@ -63,7 +65,7 @@ class MySQL
 
     private function hostnameWithoutPort()
     {
-        return $this->hostname;
+        return $this->host;
     }
 
     private function UseDB()
