@@ -2613,7 +2613,7 @@ include( "config.php");
                                     <div id="loginTitle">
                                         Login to DragonBound
                                     </div>
-                                    <div id="ConnectWithFacebook" class="glow_button_anim">
+                                    <div id="ConnectWithFacebook" class="glow_button_anim" style="display:none" aria-hidden="true">
                                     </div>
                                     <div id="ConnectWithPassword" class="glow_button_anim">
                                         <span class="loginBtnInfo">

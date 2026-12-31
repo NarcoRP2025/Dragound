@@ -344,6 +344,8 @@ FileETag None
   Options +FollowSymlinks
 # Options +SymLinksIfOwnerMatch
   RewriteEngine On
+  RewriteRule ^ajaxLogin/?$ ajaxLogin.php [L,QSA]
+  RewriteRule ^ajaxRegister/?$ ajaxRegister.php [L,QSA]
 # RewriteBase /
 </IfModule>
 

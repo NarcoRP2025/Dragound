@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.IO;
+using System.Security.Cryptography;
 namespace GameServerDB.UserManager
 {
     //-----------------------------------------------------------------------------------------------------
@@ -20,6 +21,7 @@ namespace GameServerDB.UserManager
         public int user_id = 1;
         public int version = 0;
         public string user_key = "xxxx";
+        public bool IsAuthenticated = false;
         public string user_fb = "13131";
         public string gender = "m";
         public Int64 foto = 0;
@@ -64,51 +66,98 @@ namespace GameServerDB.UserManager
         //-----------------------------------------------------------------------------------------------------
 
         //-----------------------------------------------------------------------------------------------------
-        public void Login()
+        public bool Login()
         {
-            sep.Send("[" + (int)ServerOpcode.login_profile + "]");
-            SQLResult result = Program._SQL.Select("SELECT * FROM users WHERE id=?", user_id);
-            if (result.Count != 0)
+            IsAuthenticated = false;
+
+            if (user_id <= 0 || String.IsNullOrWhiteSpace(user_key))
+                return false;
+
+            // El navegador envía el token temporal; en MariaDB solo se conserva su SHA-256.
+            string tokenHash;
+            using (SHA256 sha = SHA256.Create())
             {
-                user_id = result.Read<int>(0, "id");
-                Name = result.Read<string>(0, "Name");
-                rank = result.Read<int>(0, "rank");
-                user_fb = result.Read<string>(0, "fbid");
-                gold = result.Read<int>(0, "gold");
-                cash = result.Read<int>(0, "cash");
-                gp = result.Read<int>(0, "gp");
-                gender = result.Read<string>(0, "gender");
-                user_key = result.Read<string>(0, "Key");
-                if (!(result.Read<int>(0, "foto") == 0))
-                    foto = Int64.Parse(user_fb);
-                guild = result.Read<int>(0, "guild");
-                if (guild > 0)
+                byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(user_key));
+                StringBuilder hex = new StringBuilder(hash.Length * 2);
+                foreach (byte b in hash)
+                    hex.Append(b.ToString("x2"));
+                tokenHash = hex.ToString();
+            }
+
+            SQLResult session = Program._SQL.Select(
+                "SELECT id FROM account_sessions WHERE user_id=? AND token_hash=? AND expires_at > NOW() LIMIT 1",
+                user_id, tokenHash);
+
+            if (session.Count == 0)
+                return false;
+
+            SQLResult result = Program._SQL.Select("SELECT * FROM users WHERE id=? LIMIT 1", user_id);
+            if (result.Count == 0)
+                return false;
+
+            user_id = result.Read<int>(0, "id");
+            Name = result.Read<string>(0, "Name") ?? "";
+            rank = result.Read<int>(0, "rank");
+            user_fb = result.Read<string>(0, "fbid") ?? "";
+            gold = result.Read<int>(0, "gold");
+            cash = result.Read<int>(0, "cash");
+            gp = result.Read<int>(0, "gp");
+            gender = result.Read<string>(0, "gender") ?? "m";
+
+            long facebookId;
+            if (result.Read<int>(0, "foto") != 0 && Int64.TryParse(user_fb, out facebookId))
+                foto = facebookId;
+            else
+                foto = 0;
+
+            guild = result.Read<int>(0, "guild");
+            guild_name = "";
+            guild_job = 1;
+
+            if (guild > 0)
+            {
+                SQLResult guildResult = Program._SQL.Select(
+                    "SELECT a.nombre, o.rango FROM guild a JOIN guild_members o ON a.id = o.id_guild AND o.id_user=? LIMIT 1",
+                    user_id);
+
+                if (guildResult.Count > 0)
                 {
-                    SQLResult resultxx = Program._SQL.Select("SELECT a.nombre, o.rango FROM guild a JOIN guild_members o ON a.id = o.id_guild AND o.id_user=?", user_id);
-                    guild_name = resultxx.Read<string>(0, "nombre");
-                    guild_job = resultxx.Read<int>(0, "rango");
+                    guild_name = guildResult.Read<string>(0, "nombre") ?? "";
+                    guild_job = guildResult.Read<int>(0, "rango");
+                }
+                else
+                {
+                    guild = 0;
                 }
             }
-            sep.Send("[" + (int)ServerOpcode.login_avatars + "]");
-            SQLResult result2 = Program._SQL.Select("SELECT a.avatar,i.genero,i.parte FROM user_items a JOIN items i ON a.avatar=i.id AND a.puesto=1 AND a.id_user=?", user_id);
+
+            SQLResult result2 = Program._SQL.Select(
+                "SELECT a.avatar,i.genero,i.parte FROM user_items a JOIN items i ON a.avatar=i.id AND a.puesto=1 AND a.id_user=?",
+                user_id);
+
             if (result2.Count != 0)
             {
                 for (int p = 0; p < result2.Count; p++)
                 {
-                    int _avatar = result2.Read<int>(p, "avatar");
-                    string _parte = result2.Read<string>(p, "parte");
-                    switch (_parte)
+                    int avatar = result2.Read<int>(p, "avatar");
+                    string parte = result2.Read<string>(p, "parte");
+                    switch (parte)
                     {
-                        case "h": { head = _avatar; break; }
-                        case "e": { eyes = _avatar; break; }
-                        case "b": { body = _avatar; break; }
-                        case "f": { flag = _avatar; break; }
-                        case "1": { background = _avatar; break; }
-                        case "2": { foreground = _avatar; break; }
+                        case "h": head = avatar; break;
+                        case "e": eyes = avatar; break;
+                        case "b": body = avatar; break;
+                        case "f": flag = avatar; break;
+                        case "1": background = avatar; break;
+                        case "2": foreground = avatar; break;
                     }
                 }
             }
+
+            IsAuthenticated = true;
+            sep.Send("[" + (int)ServerOpcode.login_profile + "]");
+            sep.Send("[" + (int)ServerOpcode.login_avatars + "]");
             PlayerInfo();
+            return true;
         }
         //-----------------------------------------------------------------------------------------------------
         public void UpdateInfo()

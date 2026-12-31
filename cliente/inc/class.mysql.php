@@ -1,328 +1,300 @@
 <?php
 /*
- *  Copyright (C) 2012
- *     Ed Rackham (http://github.com/a1phanumeric/PHP-MySQL-Class)
- *  Changes to Version 0.8.1 copyright (C) 2013
- *	Christopher Harms (http://github.com/neurotroph)
- *
- *  This program is free software: you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
- *  (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
+ * PHP 8 compatible PDO replacement for the legacy mysql_* wrapper.
+ * The public method names and return conventions are kept for old callers.
+ */
+class MySQL
+{
+    public $lastError = '';
+    public $lastQuery = '';
+    public $result = null;
+    public $records = 0;
+    public $affected = 0;
+    public $rawResults = array();
+    public $arrayedResult = array();
 
-// MySQL Class v0.8.1
-class MySQL {
-	
-	// Base variables
-	var $lastError;					// Holds the last error
-	var $lastQuery;					// Holds the last query
-	var $result;						// Holds the MySQL query result
-	var $records;						// Holds the total number of records returned
-	var $affected;					// Holds the total number of records affected
-	var $rawResults;				// Holds raw 'arrayed' results
-	var $arrayedResult;			// Holds an array of the result
-	
-	var $hostname;	// MySQL Hostname
-	var $username;	// MySQL Username
-	var $password;	// MySQL Password
-	var $database;	// MySQL Database
-	
-	var $databaseLink;		// Database Connection Link
-	
+    public $hostname;
+    public $username;
+    public $password;
+    public $database;
+    public $databaseLink = null;
 
+    private $port = 3306;
+    private $host = 'localhost';
 
-	/* *******************
-	 * Class Constructor *
-	 * *******************/
-	
-	function __construct($database, $username, $password, $hostname='localhost', $port=3306){
-		$this->database = $database;
-		$this->username = $username;
-		$this->password = $password;
-		$this->hostname = $hostname.':'.$port;
-		
-		$this->Connect();
-	}
-	
-	
-	
-	/* *******************
-	 * Private Functions *
-	 * *******************/
-	
-	// Connects class to database
-	// $persistant (boolean) - Use persistant connection?
-	private function Connect($persistant = false){
-		$this->CloseConnection();
-		
-		if($persistant){
-			$this->databaseLink = mysql_pconnect($this->hostname, $this->username, $this->password);
-		}else{
-			$this->databaseLink = mysql_connect($this->hostname, $this->username, $this->password);
-		}
-		
-		if(!$this->databaseLink){
-   		$this->lastError = 'Could not connect to server: ' . mysql_error($this->databaseLink);
-			return false;
-		}
-		
-		if(!$this->UseDB()){
-			$this->lastError = 'Could not connect to database: ' . mysql_error($this->databaseLink);
-			return false;
-		}
-		return true;
-	}
-	
-	
-	// Select database to use
-	private function UseDB(){
-		if(!mysql_select_db($this->database, $this->databaseLink)){
-			$this->lastError = 'Cannot select database: ' . mysql_error($this->databaseLink);
-			return false;
-		}else{
-			return true;
-		}
-	}
-	
-	
-	// Performs a 'mysql_real_escape_string' on the entire array/string
-	private function SecureData($data){
-		if(is_array($data)){
-			foreach($data as $key=>$val){
-				if(!is_array($data[$key])){
-					$data[$key] = mysql_real_escape_string($data[$key], $this->databaseLink);
-				}
-			}
-		}else{
-			$data = mysql_real_escape_string($data, $this->databaseLink);
-		}
-		return $data;
-	}
-	
-	
-	
-	/* ******************
-	 * Public Functions *
-	 * ******************/
-	
-	// Executes MySQL query
-	function ExecuteSQL($query){
-		$this->lastQuery 	= $query;
-		if($this->result 	= mysql_query($query, $this->databaseLink)){
-			$this->records 	= @mysql_num_rows($this->result);
-			$this->affected	= @mysql_affected_rows($this->databaseLink);
-			
-			if($this->records > 0){
-                         $this->ArrayResults();
-                         return $this->arrayedResult;
-                        }else{
-                         return true;
-                        }
-			
-		}else{
-			$this->lastError = mysql_error($this->databaseLink);
-			return false;
-		}
-	}
-	
-	
-	// Adds a record to the database based on the array key names
-	function Insert($vars, $table, $exclude = ''){
-		
-		// Catch Exclusions
-		if($exclude == ''){
-			$exclude = array();
-		}
-		
-		array_push($exclude, 'MAX_FILE_SIZE'); // Automatically exclude this one
-		
-		// Prepare Variables
-		$vars = $this->SecureData($vars);
-		
-		$query = "INSERT INTO `{$table}` SET ";
-		foreach($vars as $key=>$value){
-			if(in_array($key, $exclude)){
-				continue;
-			}
-			//$query .= '`' . $key . '` = "' . $value . '", ';
-			$query .= "`{$key}` = '{$value}', ";
-		}
-		
-		$query = substr($query, 0, -2);
-		
-		return $this->ExecuteSQL($query);
-	}
-	
-	// Deletes a record from the database
-	function Delete($table, $where='', $limit='', $like=false){
-		$query = "DELETE FROM `{$table}` WHERE ";
-		if(is_array($where) && $where != ''){
-			// Prepare Variables
-			$where = $this->SecureData($where);
-			
-			foreach($where as $key=>$value){
-				if($like){
-					//$query .= '`' . $key . '` LIKE "%' . $value . '%" AND ';
-					$query .= "`{$key}` LIKE '%{$value}%' AND ";
-				}else{
-					//$query .= '`' . $key . '` = "' . $value . '" AND ';
-					$query .= "`{$key}` = '{$value}' AND ";
-				}
-			}
-			
-			$query = substr($query, 0, -5);
-		}
-		
-		if($limit != ''){
-			$query .= ' LIMIT ' . $limit;
-		}
-		
-		return $this->ExecuteSQL($query);
-	}
-	
-	
-	// Gets a single row from $from where $where is true
-	function Select($from, $where='', $orderBy='', $limit='', $like=false, $operand='AND',$cols='*'){
-		// Catch Exceptions
-		if(trim($from) == ''){
-			return false;
-		}
-		
-		$query = "SELECT {$cols} FROM `{$from}` WHERE ";
-		
-		if(is_array($where) && $where != ''){
-			// Prepare Variables
-			$where = $this->SecureData($where);
-			
-			foreach($where as $key=>$value){
-				if($like){
-					//$query .= '`' . $key . '` LIKE "%' . $value . '%" ' . $operand . ' ';
-					$query .= "`{$key}` LIKE '%{$value}%' {$operand} ";
-				}else{
-					//$query .= '`' . $key . '` = "' . $value . '" ' . $operand . ' ';
-					$query .= "`{$key}` = '{$value}' {$operand} ";
-				}
-			}
-			
-			$query = substr($query, 0, -(strlen($operand)+2));
+    public function __construct($database, $username, $password, $hostname = 'localhost', $port = 3306)
+    {
+        $this->database = $database;
+        $this->username = $username;
+        $this->password = $password;
+        $this->host = $hostname;
+        $this->hostname = $hostname . ':' . $port;
+        $this->port = (int)$port;
+        $this->Connect();
+    }
 
-		}else{
-			$query = substr($query, 0, -6);
-		}
-		
-		if($orderBy != ''){
-			$query .= ' ORDER BY ' . $orderBy;
-		}
-		
-		if($limit != ''){
-			$query .= ' LIMIT ' . $limit;
-		}
-		
-		return $this->ExecuteSQL($query);
-		
-	}
-	
-	// Updates a record in the database based on WHERE
-	function Update($table, $set, $where, $exclude = ''){
-		// Catch Exceptions
-		if(trim($table) == '' || !is_array($set) || !is_array($where)){
-			return false;
-		}
-		if($exclude == ''){
-			$exclude = array();
-		}
-		
-		array_push($exclude, 'MAX_FILE_SIZE'); // Automatically exclude this one
-		
-		$set 		= $this->SecureData($set);
-		$where 	= $this->SecureData($where);
-		
-		// SET
-		
-		$query = "UPDATE `{$table}` SET ";
-		
-		foreach($set as $key=>$value){
-			if(in_array($key, $exclude)){
-				continue;
-			}
-			$query .= "`{$key}` = '{$value}', ";
-		}
-		
-		$query = substr($query, 0, -2);
-		
-		// WHERE
-		
-		$query .= ' WHERE ';
-		
-		foreach($where as $key=>$value){
-			$query .= "`{$key}` = '{$value}' AND ";
-		}
-		
-		$query = substr($query, 0, -5);
-		
-		return $this->ExecuteSQL($query);
-	}
-	
-	// 'Arrays' a single result
-	function ArrayResult(){
-		$this->arrayedResult = mysql_fetch_assoc($this->result) or die (mysql_error($this->databaseLink));
-		return $this->arrayedResult;
-	}
+    private function Connect($persistant = false)
+    {
+        $this->CloseConnection();
 
-	// 'Arrays' multiple result
-	function ArrayResults(){
-		
-		if($this->records == 1){
-			return $this->ArrayResult();
-		}
-		
-		$this->arrayedResult = array();
-		while ($data = mysql_fetch_assoc($this->result)){
-			$this->arrayedResult[] = $data;
-		}
-		return $this->arrayedResult;
-	}
-	
-	// 'Arrays' multiple results with a key
-	function ArrayResultsWithKey($key='id'){
-		if(isset($this->arrayedResult)){
-			unset($this->arrayedResult);
-		}
-		$this->arrayedResult = array();
-		while($row = mysql_fetch_assoc($this->result)){
-			foreach($row as $theKey => $theValue){
-				$this->arrayedResult[$row[$key]][$theKey] = $theValue;
-			}
-		}
-		return $this->arrayedResult;
-	}
+        try {
+            $dsn = 'mysql:host=' . $this->hostnameWithoutPort() .
+                   ';port=' . $this->port .
+                   ';dbname=' . $this->database .
+                   ';charset=utf8mb4';
 
-	// Returns last insert ID
-	function LastInsertID(){
-		return mysql_insert_id();
-	}
+            $options = array(
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false
+            );
 
-	// Return number of rows
-	function CountRows($from, $where=''){
-		$result = $this->Select($from, $where, '', '', false, 'AND','count(*)');
-		return $result["count(*)"];
-	}
+            if ($persistant) {
+                $options[PDO::ATTR_PERSISTENT] = true;
+            }
 
-	// Closes the connections
-	function CloseConnection(){
-		if($this->databaseLink){
-			mysql_close($this->databaseLink);
-		}
-	}
+            $this->databaseLink = new PDO($dsn, $this->username, $this->password, $options);
+            $this->lastError = '';
+            return true;
+        } catch (PDOException $e) {
+            $this->lastError = 'Could not connect to database: ' . $e->getMessage();
+            $this->databaseLink = null;
+            return false;
+        }
+    }
+
+    private function hostnameWithoutPort()
+    {
+        return $this->host;
+    }
+
+    private function UseDB()
+    {
+        return $this->databaseLink instanceof PDO;
+    }
+
+    private function SecureData($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                if (!is_array($value)) {
+                    $data[$key] = $this->SecureData($value);
+                }
+            }
+            return $data;
+        }
+
+        if ($data === null) {
+            return '';
+        }
+
+        if (!($this->databaseLink instanceof PDO)) {
+            return addslashes((string)$data);
+        }
+
+        $quoted = $this->databaseLink->quote((string)$data);
+        return substr($quoted, 1, -1);
+    }
+
+    public function ExecuteSQL($query)
+    {
+        $this->lastQuery = $query;
+        $this->records = 0;
+        $this->affected = 0;
+        $this->rawResults = array();
+        $this->arrayedResult = array();
+
+        try {
+            if (!$this->databaseLink instanceof PDO) {
+                throw new RuntimeException('Database connection is not available.');
+            }
+
+            $this->result = $this->databaseLink->query($query);
+            $this->affected = $this->result->rowCount();
+
+            if ($this->result->columnCount() > 0) {
+                $this->rawResults = $this->result->fetchAll(PDO::FETCH_ASSOC);
+                $this->records = count($this->rawResults);
+                if ($this->records > 0) {
+                    return $this->ArrayResults();
+                }
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            $this->lastError = $e->getMessage();
+            $this->result = false;
+            return false;
+        }
+    }
+
+    public function Insert($vars, $table, $exclude = '')
+    {
+        if (!is_array($vars) || !$vars) {
+            return false;
+        }
+
+        $exclude = is_array($exclude) ? $exclude : ($exclude === '' ? array() : array($exclude));
+        $exclude[] = 'MAX_FILE_SIZE';
+
+        $query = "INSERT INTO `{$table}` SET ";
+        $parts = array();
+
+        foreach ($vars as $key => $value) {
+            if (in_array($key, $exclude, true)) {
+                continue;
+            }
+            $safeValue = $this->SecureData($value);
+            $parts[] = "`{$key}` = '" . $safeValue . "'";
+        }
+
+        if (!$parts) {
+            return false;
+        }
+
+        return $this->ExecuteSQL($query . implode(', ', $parts));
+    }
+
+    public function Delete($table, $where = '', $limit = '', $like = false)
+    {
+        if (!is_array($where) || count($where) === 0) {
+            return false;
+        }
+
+        $query = "DELETE FROM `{$table}`";
+
+        if (is_array($where) && count($where) > 0) {
+            $parts = array();
+            foreach ($where as $key => $value) {
+                $safeValue = $this->SecureData($value);
+                $parts[] = $like
+                    ? "`{$key}` LIKE '%" . $safeValue . "%'"
+                    : "`{$key}` = '" . $safeValue . "'";
+            }
+            $query .= ' WHERE ' . implode(' AND ', $parts);
+        } elseif ($where !== '' && $where !== null) {
+            return false;
+        }
+
+        if ($limit !== '') {
+            $query .= ' LIMIT ' . max(0, (int)$limit);
+        }
+
+        return $this->ExecuteSQL($query);
+    }
+
+    public function Select($from, $where = '', $orderBy = '', $limit = '', $like = false, $operand = 'AND', $cols = '*')
+    {
+        if (trim((string)$from) === '') {
+            return false;
+        }
+
+        $query = "SELECT {$cols} FROM `{$from}`";
+        if (is_array($where) && count($where) > 0) {
+            $parts = array();
+            foreach ($where as $key => $value) {
+                $safeValue = $this->SecureData($value);
+                $parts[] = $like
+                    ? "`{$key}` LIKE '%" . $safeValue . "%'"
+                    : "`{$key}` = '" . $safeValue . "'";
+            }
+            $joiner = strtoupper($operand) === 'OR' ? ' OR ' : ' AND ';
+            $query .= ' WHERE ' . implode($joiner, $parts);
+        }
+
+        if ($orderBy !== '') {
+            $query .= ' ORDER BY ' . $orderBy;
+        }
+        if ($limit !== '') {
+            $query .= ' LIMIT ' . max(0, (int)$limit);
+        }
+
+        return $this->ExecuteSQL($query);
+    }
+
+    public function Update($table, $set, $where, $exclude = '')
+    {
+        if (trim((string)$table) === '' || !is_array($set) || !is_array($where) || !$set || !$where) {
+            return false;
+        }
+
+        $exclude = is_array($exclude) ? $exclude : ($exclude === '' ? array() : array($exclude));
+        $exclude[] = 'MAX_FILE_SIZE';
+
+        $setParts = array();
+        foreach ($set as $key => $value) {
+            if (in_array($key, $exclude, true)) {
+                continue;
+            }
+            $safeValue = $this->SecureData($value);
+            $setParts[] = "`{$key}` = '" . $safeValue . "'";
+        }
+
+        $whereParts = array();
+        foreach ($where as $key => $value) {
+            $safeValue = $this->SecureData($value);
+            $whereParts[] = "`{$key}` = '" . $safeValue . "'";
+        }
+
+        if (!$setParts || !$whereParts) {
+            return false;
+        }
+
+        $query = "UPDATE `{$table}` SET " . implode(', ', $setParts) .
+                 ' WHERE ' . implode(' AND ', $whereParts);
+
+        return $this->ExecuteSQL($query);
+    }
+
+    public function ArrayResult()
+    {
+        return $this->rawResults[0] ?? false;
+    }
+
+    public function ArrayResults()
+    {
+        if ($this->records === 1) {
+            $this->arrayedResult = $this->rawResults[0];
+        } else {
+            $this->arrayedResult = $this->rawResults;
+        }
+
+        return $this->arrayedResult;
+    }
+
+    public function ArrayResultsWithKey($key = 'id')
+    {
+        $this->arrayedResult = array();
+
+        foreach ($this->rawResults as $row) {
+            if (!array_key_exists($key, $row)) {
+                continue;
+            }
+            $this->arrayedResult[$row[$key]] = $row;
+        }
+
+        return $this->arrayedResult;
+    }
+
+    public function LastInsertID()
+    {
+        return ($this->databaseLink instanceof PDO) ? $this->databaseLink->lastInsertId() : 0;
+    }
+
+    public function CountRows($from, $where = '')
+    {
+        $result = $this->Select($from, $where, '', '', false, 'AND', 'COUNT(*) AS total');
+        if (!is_array($result)) {
+            return 0;
+        }
+        if (isset($result['total'])) {
+            return (int)$result['total'];
+        }
+        return isset($result[0]['total']) ? (int)$result[0]['total'] : 0;
+    }
+
+    public function CloseConnection()
+    {
+        $this->databaseLink = null;
+    }
 }
-
-?>
