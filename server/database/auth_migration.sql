@@ -2,8 +2,8 @@
 -- No elimina ni modifica el progreso de los usuarios existentes.
 
 ALTER TABLE users
-    ADD COLUMN email VARCHAR(190) NULL,
-    ADD COLUMN password_hash VARCHAR(255) NULL;
+    ADD COLUMN IF NOT EXISTS email VARCHAR(190) NULL,
+    ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255) NULL;
 
 CREATE TABLE IF NOT EXISTS account_sessions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
